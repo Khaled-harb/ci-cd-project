@@ -20,7 +20,7 @@ jobs:
       - name: Setting Up java
         uses: actions/setup-java@v5
         with:
-          dsitribution: temurin
+          distribution: temurin
           java-version: '21'
           chache: maven
 
