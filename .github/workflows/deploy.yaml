@@ -18,10 +18,10 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Setting Up java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           dsitribution: temurin
-          java-version: 21
+          java-version: '21'
           chache: maven
 
       - name: build jar
