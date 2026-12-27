@@ -60,7 +60,8 @@ pipeline {
                     bat '''
                         @echo off
 
-                        echo %DOCKER_TOKEN% | "%DOCKER_EXE%" login -u %DOCKER_USER% --password-stdin
+                        powershell.exe -NoProfile -NonInteractive -Command "$env:DOCKER_TOKEN | & $env:DOCKER_EXE login --username $env:DOCKER_USER --password-stdin; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }"
+
                         if errorlevel 1 exit /b 1
 
                         "%DOCKER_EXE%" push %IMAGE_NAME%:%BUILD_NUMBER%
