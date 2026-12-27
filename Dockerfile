@@ -17,6 +17,6 @@ WORKDIR /app
 # Copy the compiled JAR from the build stage
 COPY --from=build /app/target/*.jar app.jar
 
-EXPOSE 8080
+EXPOSE 8081
 
 ENTRYPOINT ["java", "-jar", "app.jar"]
