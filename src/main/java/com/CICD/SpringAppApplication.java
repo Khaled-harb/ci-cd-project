@@ -10,7 +10,7 @@ public class SpringAppApplication {
 		SpringApplication.run(SpringAppApplication.class, args);
 		
 		
-		System.out.println(" Start Ci / CD Project Successfully ! ");
+		System.out.println(" Start Ci / CD Project Successfully and is auto deployed khalooood ! ");
 	}
 
 }
