@@ -10,6 +10,7 @@ pipeline {
         IMAGE_NAME = 'khaledharb/spring-boot-app'
         EC2_HOST = '13.51.56.40'
         APP_PORT = '8081'
+
         DOCKER_EXE = 'C:\\Users\\Hemaya-IT\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe'
     }
 
@@ -85,8 +86,46 @@ pipeline {
                         usernameVariable: 'SSH_USER'
                     )
                 ]) {
-                    bat '''
-                        ssh -i "%SSH_KEY%" -o StrictHostKeyChecking=no %SSH_USER%@%EC2_HOST% "docker pull %IMAGE_NAME%:%BUILD_NUMBER% && (docker rm -f spring-boot-app || true) && docker run -d --restart unless-stopped -p %APP_PORT%:8081 --name spring-boot-app %IMAGE_NAME%:%BUILD_NUMBER%"
+                    powershell '''
+                        $key = $env:SSH_KEY
+
+                        # Configure private key permissions
+                        $acl = New-Object System.Security.AccessControl.FileSecurity
+                        $acl.SetAccessRuleProtection($true, $false)
+
+                        $system = New-Object System.Security.Principal.NTAccount("SYSTEM")
+                        $admins = New-Object System.Security.Principal.NTAccount("BUILTIN", "Administrators")
+
+                        $read = [System.Security.AccessControl.FileSystemRights]::Read
+                        $allow = [System.Security.AccessControl.AccessControlType]::Allow
+                        $inherit = [System.Security.AccessControl.InheritanceFlags]::None
+                        $prop = [System.Security.AccessControl.PropagationFlags]::None
+
+                        $acl.SetOwner($admins)
+
+                        $acl.AddAccessRule(
+                            (New-Object System.Security.AccessControl.FileSystemAccessRule(
+                                $system, $read, $inherit, $prop, $allow
+                            ))
+                        )
+
+                        $acl.AddAccessRule(
+                            (New-Object System.Security.AccessControl.FileSystemAccessRule(
+                                $admins, $read, $inherit, $prop, $allow
+                            ))
+                        )
+
+                        Set-Acl -Path $key -AclObject $acl
+
+                        # Build remote deployment command
+                        $remoteCommand = "docker pull $env:IMAGE_NAME`:$env:BUILD_NUMBER && (docker rm -f spring-boot-app || true) && docker run -d --restart unless-stopped -p $env:APP_PORT`:8081 --name spring-boot-app $env:IMAGE_NAME`:$env:BUILD_NUMBER"
+
+                        # Connect and deploy
+                        & ssh.exe -i $key -o StrictHostKeyChecking=no "$env:SSH_USER@$env:EC2_HOST" $remoteCommand
+
+                        if ($LASTEXITCODE -ne 0) {
+                            throw "EC2 deployment failed with exit code $LASTEXITCODE"
+                        }
                     '''
                 }
             }
