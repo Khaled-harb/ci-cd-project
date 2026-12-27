@@ -2,10 +2,15 @@
 pipeline {
     agent any
 
+    triggers {
+        pollSCM('H/2 * * * *')
+    }
+
     environment {
         IMAGE_NAME = 'khaledharb/spring-boot-app'
         EC2_HOST = '13.51.56.40'
         APP_PORT = '8081'
+        DOCKER_EXE = 'C:\\Users\\Hemaya-IT\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe'
     }
 
     stages {
@@ -22,11 +27,23 @@ pipeline {
             }
         }
 
+        stage('Test Docker') {
+            steps {
+                bat '''
+                    "%DOCKER_EXE%" version
+                    if errorlevel 1 exit /b 1
+                '''
+            }
+        }
+
         stage('Build Docker Image') {
             steps {
                 bat '''
-                    docker build -t %IMAGE_NAME%:%BUILD_NUMBER% .
-                    docker tag %IMAGE_NAME%:%BUILD_NUMBER% %IMAGE_NAME%:latest
+                    "%DOCKER_EXE%" build -t %IMAGE_NAME%:%BUILD_NUMBER% .
+                    if errorlevel 1 exit /b 1
+
+                    "%DOCKER_EXE%" tag %IMAGE_NAME%:%BUILD_NUMBER% %IMAGE_NAME%:latest
+                    if errorlevel 1 exit /b 1
                 '''
             }
         }
@@ -41,16 +58,18 @@ pipeline {
                     )
                 ]) {
                     bat '''
-                        echo %DOCKER_TOKEN% | docker login -u %DOCKER_USER% --password-stdin
+                        @echo off
+
+                        echo %DOCKER_TOKEN% | "%DOCKER_EXE%" login -u %DOCKER_USER% --password-stdin
                         if errorlevel 1 exit /b 1
 
-                        docker push %IMAGE_NAME%:%BUILD_NUMBER%
+                        "%DOCKER_EXE%" push %IMAGE_NAME%:%BUILD_NUMBER%
                         if errorlevel 1 exit /b 1
 
-                        docker push %IMAGE_NAME%:latest
+                        "%DOCKER_EXE%" push %IMAGE_NAME%:latest
                         if errorlevel 1 exit /b 1
 
-                        docker logout
+                        "%DOCKER_EXE%" logout
                     '''
                 }
             }
