@@ -21,7 +21,12 @@ public class Controller {
 		
 		return ResponseEntity.ok("Updated for jenkins well doine !!  . ");
  	}
-	
+	@GetMapping("jenkins")
+	public ResponseEntity<String> jenkins (){
+		
+		
+		return ResponseEntity.ok(" jenkins is connected to ec2 automated well done khaaaalooooood !!!!   . ");
+ 	}
 	
 	
 }
