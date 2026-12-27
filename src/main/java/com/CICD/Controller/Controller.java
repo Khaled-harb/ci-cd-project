@@ -15,6 +15,13 @@ public class Controller {
 		
 		return ResponseEntity.ok("Welcome to the CI / CD project . ");
  	}
+	@GetMapping("update")
+	public ResponseEntity<String> Update (){
+		
+		
+		return ResponseEntity.ok("Updated for jenkins well doine !!  . ");
+ 	}
+	
 	
 	
 }
